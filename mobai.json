@@ -1,0 +1,32 @@
+{
+  "build": {
+    "android": {
+      "debug": {
+        "command": "flutter build apk --debug",
+        "app": "build/app/outputs/flutter-apk/app-debug.apk"
+      },
+      "release": {
+        "command": "flutter build appbundle --release",
+        "app": "build/app/outputs/bundle/release/app-release.aab"
+      },
+      "releaseApk": {
+        "command": "flutter build apk --release",
+        "app": "build/app/outputs/flutter-apk/app-release.apk"
+      }
+    },
+    "ios": {
+      "debug": {
+        "command": "flutter build ios --simulator --debug",
+        "app": "build/ios/iphonesimulator/Runner.app"
+      },
+      "device": {
+        "command": "flutter build ipa --debug --export-options-plist \"$MOBAI_EXPORT_OPTIONS\"",
+        "app": "build/ios/ipa/*.ipa"
+      },
+      "release": {
+        "command": "flutter build ipa --export-options-plist \"$MOBAI_EXPORT_OPTIONS\"",
+        "app": "build/ios/ipa/*.ipa"
+      }
+    }
+  }
+}

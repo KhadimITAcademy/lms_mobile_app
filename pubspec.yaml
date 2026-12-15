@@ -1,0 +1,52 @@
+name: lms_mobile_app
+description: "ITACADEMYLMS - IT Academy Pro LMS mobile app (Flutter)."
+publish_to: 'none'
+
+version: 1.0.14+15
+
+environment:
+  sdk: ^3.14.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  cupertino_icons: ^1.0.8
+  http: ^1.6.0
+  shared_preferences: ^2.5.6
+  webview_flutter: ^4.14.1
+  file_picker: ^13.6.0
+  url_launcher: ^6.3.3
+  webview_flutter_android: ^4.14.1
+  video_player: ^2.14.1
+  pdf: ^3.13.1
+  printing: ^5.15.1
+  font_awesome_flutter: ^11.0.0
+  in_app_purchase: ^3.3.2
+  in_app_purchase_android: ^0.5.5
+  in_app_purchase_storekit: ^0.4.17
+  flutter_secure_storage: ^11.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/images/courses/
+
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
