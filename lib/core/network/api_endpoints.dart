@@ -17,6 +17,7 @@ class ApiEndpoints {
   static const otpVerify = '/v1/auth/otp/verify'; // POST email, otp_code
   static const register = '/v1/auth/register'; // POST name, username, email, password, otp_code, phone?
   static const login = '/v1/auth/login'; // POST email, password, device_name
+  static const appleLogin = '/v1/auth/apple'; // POST identity_token, nonce, given_name?, family_name?, device_name
   static const forgotPassword = '/v1/auth/forgot-password'; // POST email
   static const resetPassword = '/v1/auth/reset-password'; // POST token, email, password, password_confirmation
   static const me = '/v1/auth/me'; // GET (token)

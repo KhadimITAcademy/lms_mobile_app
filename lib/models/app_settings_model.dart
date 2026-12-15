@@ -21,7 +21,8 @@ class AppSettings {
   final String address;
   final String officeHours;
 
-  final Map<String, String> social; // facebook, twitter, linkedin, instagram, youtube
+  final Map<String, String>
+  social; // facebook, twitter, linkedin, instagram, youtube
 
   final bool guestCheckout;
   final bool trainingCheckout;
@@ -30,6 +31,13 @@ class AppSettings {
   final bool instructorBlogs;
   final bool googleLogin;
   final bool facebookLogin;
+
+  /// Sign in with Apple (admin > Settings > Social login > Apple login).
+  /// iOS / macOS ask Apple directly; Android opens Apple's web page with the
+  /// Services ID, and Apple sends the answer to [appleRedirectUrl].
+  final bool appleLogin;
+  final String appleServiceId;
+  final String appleRedirectUrl;
   final bool aiChatbot;
 
   /// Active payment gateways: (identifier, title), e.g. ('stripe', 'Stripe').
@@ -58,6 +66,9 @@ class AppSettings {
     this.instructorBlogs = true,
     this.googleLogin = false,
     this.facebookLogin = false,
+    this.appleLogin = false,
+    this.appleServiceId = '',
+    this.appleRedirectUrl = '',
     this.aiChatbot = true,
     this.paymentMethods = const [],
     this.languages = const ['English'],
@@ -73,6 +84,7 @@ class AppSettings {
 
     final app = m('app'), brand = m('branding'), cur = m('currency');
     final contact = m('contact'), social = m('social'), f = m('features');
+    final apple = m('apple_login');
     const d = AppSettings();
 
     return AppSettings(
@@ -100,14 +112,15 @@ class AppSettings {
       instructorBlogs: f['instructor_blogs'] ?? d.instructorBlogs,
       googleLogin: f['google_login'] ?? d.googleLogin,
       facebookLogin: f['facebook_login'] ?? d.facebookLogin,
+      appleLogin: apple['active'] == true || f['apple_login'] == true,
+      appleServiceId: s(apple, 'service_id'),
+      appleRedirectUrl: s(apple, 'redirect_url'),
       aiChatbot: f['ai_chatbot'] ?? d.aiChatbot,
       paymentMethods: [
         for (final p in (j['payment_methods'] as List? ?? const []))
           if (p is Map) ('${p['identifier']}', '${p['title']}'),
       ],
-      languages: [
-        for (final l in (j['languages'] as List? ?? const [])) '$l',
-      ],
+      languages: [for (final l in (j['languages'] as List? ?? const [])) '$l'],
     );
   }
 

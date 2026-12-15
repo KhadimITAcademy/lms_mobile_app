@@ -63,6 +63,22 @@ class AuthRepository {
         'device_name': deviceName,
       }));
 
+  /// Sign in with Apple: the server checks Apple's identity token and logs
+  /// in (or creates) the account with Apple's email.
+  Future<AuthResult> appleLogin({
+    required String identityToken,
+    required String nonce,
+    String? givenName,
+    String? familyName,
+  }) async =>
+      _result(await _api.v1Post(ApiEndpoints.appleLogin, body: {
+        'identity_token': identityToken,
+        'nonce': nonce,
+        if ((givenName ?? '').isNotEmpty) 'given_name': givenName,
+        if ((familyName ?? '').isNotEmpty) 'family_name': familyName,
+        'device_name': deviceName,
+      }));
+
   /// true when [value] is already used by another account.
   Future<bool> isTaken(String type, String value) async =>
       (await _api.v1Post(ApiEndpoints.checkTaken,

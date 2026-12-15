@@ -6,6 +6,28 @@ and in which file. Screen IDs (F.., S.., I..) match the spec
 
 ---
 
+## Sign in with Apple (15 Dec 2026) · v1.0.14+15 (no new build yet)
+
+"Continue with Apple" on the Log in and Sign up screens when the admin turned Apple login on
+(admin > Settings > Social login > Apple login). Laravel side: `lms/completed/work-done-mobile-api.md`
+→ Sign in with Apple – mobile app.
+
+- New packages `sign_in_with_apple` (8.2.0) and `crypto` (nonce SHA-256).
+- New `core/auth/apple_sign_in.dart` – `AppleSignIn.shownFor(settings)` (iOS: always when on; Android: only with a
+  Services ID; macOS / others: no button), `signIn()` (random nonce, Apple gets its SHA-256; Android uses
+  `WebAuthenticationOptions` with the Services ID + the server's return URL), `AppleSignInResult`, `AppleSignInCanceled`.
+- `models/app_settings_model.dart` – `appleLogin`, `appleServiceId`, `appleRedirectUrl` (from `apple_login` in app/settings).
+- `core/network/api_endpoints.dart` – `appleLogin` (`/v1/auth/apple`); `data/repositories/auth_repository.dart` – `appleLogin()`;
+  `controllers/auth_controller.dart` – `loginWithApple()` (token + user saved like the email login).
+- `views/public/auth_views.dart` – black "Continue with Apple" button above the Google / Facebook ones; closing Apple's
+  sheet says nothing, server errors show in a snackbar, success → "Welcome back" / "Welcome!" and the app opens.
+- Android: `AndroidManifest.xml` – `SignInWithAppleCallback` activity (`signinwithapple://callback`).
+- iOS: new `ios/Runner/Runner.entitlements` (`com.apple.developer.applesignin` = Default) + `CODE_SIGN_ENTITLEMENTS`
+  in the Runner Debug / Release / Profile settings. The App ID needs "Sign in with Apple" in the Apple developer account.
+- Tests: new `test/apple_login_test.dart` (settings, nonce, login saves token, bad token). 848 tests pass, analyze clean.
+- Checked on the Android emulator (MobAI): button shows, opens `appleid.apple.com` in Chrome, closing returns to the app.
+
+---
 ## Apple In-App Purchase + iOS / macOS app (15 Dec 2026) · v1.0.14+15 (no new build yet)
 
 Pay with Apple In-App Purchase in the iOS app (never on the website), and the iOS + macOS projects made

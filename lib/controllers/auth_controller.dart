@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/network/api_client.dart';
 import 'catalog_controller.dart';
 import '../core/storage/local_store.dart';
+import '../core/auth/apple_sign_in.dart';
 import '../data/repositories/auth_repository.dart';
 import '../models/user_model.dart';
 
@@ -61,6 +62,24 @@ class AuthController extends ChangeNotifier {
       await ApiClient.instance.setToken(r.token);
       await _setUser(r.user);
     });
+  }
+
+  /// Sign in with Apple: Apple's identity token → server token. Returns
+  /// the server message ("Login successful" / "Welcome! …").
+  Future<String> loginWithApple(AppleSignInResult apple) async {
+    var message = '';
+    await _run(() async {
+      final r = await _repo.appleLogin(
+        identityToken: apple.identityToken,
+        nonce: apple.nonce,
+        givenName: apple.givenName,
+        familyName: apple.familyName,
+      );
+      await ApiClient.instance.setToken(r.token);
+      await _setUser(r.user);
+      message = r.message;
+    });
+    return message;
   }
 
   /// Creates the account. Returns the server message. A student is logged
@@ -140,8 +159,7 @@ class AuthController extends ChangeNotifier {
     email: 'instructor@itacademypro.com',
     role: UserRole.instructor,
     phone: '+92 321 7654321',
-    biography:
-        'Cybersecurity trainer with 12+ years of experience. CISSP, CEH, Security+.',
+    biography: 'Cybersecurity trainer with 12+ years of experience. CISSP, CEH, Security+.',
     skills: ['Security+', 'CySA+', 'Ethical Hacking', 'Forensics'],
     balance: '\$1,284.50',
   );

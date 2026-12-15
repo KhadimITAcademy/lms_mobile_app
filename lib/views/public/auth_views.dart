@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../controllers/app_settings_controller.dart';
 import '../../controllers/auth_controller.dart';
+import '../../core/auth/apple_sign_in.dart';
 import '../../core/network/api_client.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/storage/saved_login.dart';
@@ -83,9 +84,9 @@ class _SubmitButton extends StatelessWidget {
   }
 }
 
-/// Google / Facebook buttons – only when the admin turned that login on.
-/// (Social login inside the app needs the Google / Facebook SDK keys of the
-/// store app; until then the buttons explain it.)
+/// Google / Facebook / Apple buttons – only when the admin turned that login
+/// on. (Google / Facebook inside the app need the SDK keys of the store app;
+/// until then those buttons explain it.) Apple works: [_appleLogin].
 Widget _socialButtons(BuildContext context) {
   final s = AppSettingsController.instance.settings;
   final items = [
@@ -94,7 +95,8 @@ Widget _socialButtons(BuildContext context) {
     if (s.facebookLogin)
       ('Facebook', Icons.facebook_rounded, const Color(0xFF1877F2)),
   ];
-  if (items.isEmpty) return const SizedBox.shrink();
+  final apple = AppleSignIn.shownFor(s);
+  if (items.isEmpty && !apple) return const SizedBox.shrink();
   return Column(
     children: [
       const SizedBox(height: 22),
@@ -112,29 +114,103 @@ Widget _socialButtons(BuildContext context) {
         ],
       ),
       const SizedBox(height: 16),
-      Row(
-        children: [
-          for (final i in items)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppColors.border),
-                    foregroundColor: AppColors.dark,
-                    minimumSize: const Size(0, 48),
+      if (apple) const _AppleButton(),
+      if (apple && items.isNotEmpty) const SizedBox(height: 10),
+      if (items.isNotEmpty)
+        Row(
+          children: [
+            for (final i in items)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: AppColors.border),
+                      foregroundColor: AppColors.dark,
+                      minimumSize: const Size(0, 48),
+                    ),
+                    onPressed: () => showSnack(
+                      context,
+                      '${i.$1} login is coming to the app soon. Please use your email for now.',
+                    ),
+                    child: Icon(i.$2, color: i.$3, size: 28),
                   ),
-                  onPressed: () => showSnack(
-                    context,
-                    '${i.$1} login is coming to the app soon. Please use your email for now.',
-                  ),
-                  child: Icon(i.$2, color: i.$3, size: 28),
                 ),
               ),
-            ),
-        ],
-      ),
+          ],
+        ),
     ],
+  );
+}
+
+/// "Continue with Apple" (black, Apple's style). Logs in or creates the
+/// student account with Apple's email, then opens the app like the email login.
+class _AppleButton extends StatefulWidget {
+  const _AppleButton();
+
+  @override
+  State<_AppleButton> createState() => _AppleButtonState();
+}
+
+class _AppleButtonState extends State<_AppleButton> {
+  bool _busy = false;
+
+  Future<void> _go() async {
+    setState(() => _busy = true);
+    try {
+      final apple = await AppleSignIn.signIn(
+        AppSettingsController.instance.settings,
+      );
+      final msg = await AuthController.instance.loginWithApple(apple);
+      if (!mounted) return;
+      final name = AuthController.instance.user?.name ?? '';
+      showSnack(
+        context,
+        msg.startsWith('Welcome') ? msg : 'Welcome back, $name!',
+      );
+      context.goShell();
+    } on AppleSignInCanceled {
+      // closed Apple's sheet: nothing to say
+    } on ApiException catch (e) {
+      if (mounted) showSnack(context, e.message);
+    } on String catch (e) {
+      if (mounted) showSnack(context, e);
+    } catch (_) {
+      if (mounted) {
+        showSnack(context, 'Apple sign-in failed. Please try again.');
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    height: 48,
+    child: FilledButton.icon(
+      key: const Key('apple-login'),
+      style: FilledButton.styleFrom(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+      onPressed: _busy ? null : _go,
+      icon: _busy
+          ? const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Colors.white,
+              ),
+            )
+          : const Icon(Icons.apple, size: 24),
+      label: const Text(
+        'Continue with Apple',
+        style: TextStyle(fontWeight: FontWeight.w600),
+      ),
+    ),
   );
 }
 
@@ -314,7 +390,10 @@ class _LoginViewState extends State<LoginView> {
                       value: _remember,
                       onChanged: (v) => setState(() => _remember = v ?? false),
                     ),
-                    const Text('Remember me', style: TextStyle(color: AppColors.text)),
+                    const Text(
+                      'Remember me',
+                      style: TextStyle(color: AppColors.text),
+                    ),
                     const SizedBox(width: 8),
                   ],
                 ),
