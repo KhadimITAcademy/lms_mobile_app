@@ -6,7 +6,18 @@ and in which file. Screen IDs (F.., S.., I..) match the spec
 
 ---
 
-## Sign in with Apple (15 Dec 2026) · v1.0.14+15 (no new build yet)
+## Live build v1.0.15+16 (15 Dec 2026)
+
+- Version 1.0.14+15 → **1.0.15+16** (`pubspec.yaml`). Contains Apple In-App Purchase (iOS) + Sign in with Apple
+  (iOS / Android) code; on Android the app works as before until the admin turns Apple login on (Services ID).
+- `flutter build apk --release --target-platform android-arm,android-arm64 --obfuscate
+  --split-debug-info=build/symbols/v1.0.15 --dart-define=API_BASE_URL=https://lms.itacademypro.com`
+- APK 41.4 MB, package `lms.itacademypro.com`, versionCode 16; live address checked inside the APK (no `10.0.2.2`).
+- Copied to **Desktop\LMS APPLICATION\IT-Academy-LMS-v1.0.15.apk**.
+- Note: the new server parts (`auth/apple`, App Store) need the `lms_changes` deploy + SQL 29 on live.
+
+---
+## Sign in with Apple (15 Dec 2026) · v1.0.14+15 (in build 1.0.15)
 
 "Continue with Apple" on the Log in and Sign up screens when the admin turned Apple login on
 (admin > Settings > Social login > Apple login). Laravel side: `lms/completed/work-done-mobile-api.md`
