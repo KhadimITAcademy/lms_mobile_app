@@ -16,15 +16,15 @@
     },
     "ios": {
       "debug": {
-        "command": "flutter build ios --simulator --debug",
+        "command": "flutter build ios --simulator --debug --dart-define=API_BASE_URL=https://lms.itacademypro.com",
         "app": "build/ios/iphonesimulator/Runner.app"
       },
       "device": {
-        "command": "flutter build ipa --debug --export-options-plist \"$MOBAI_EXPORT_OPTIONS\"",
+        "command": "flutter build ipa --debug --export-options-plist \"$MOBAI_EXPORT_OPTIONS\" --dart-define=API_BASE_URL=https://lms.itacademypro.com",
         "app": "build/ios/ipa/*.ipa"
       },
       "release": {
-        "command": "flutter build ipa --export-options-plist \"$MOBAI_EXPORT_OPTIONS\"",
+        "command": "flutter build ipa --export-options-plist \"$MOBAI_EXPORT_OPTIONS\" --dart-define=API_BASE_URL=https://lms.itacademypro.com",
         "app": "build/ios/ipa/*.ipa"
       }
     }
