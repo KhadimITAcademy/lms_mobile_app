@@ -21,7 +21,7 @@ class AppConfig {
   /// The ONE variable: the Laravel site address (no trailing "/", no "/api").
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8000',
+    defaultValue: 'https://lms.itacademypro.com',
   );
 
   /// Laravel serves routes/api.php under "/api".
