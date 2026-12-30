@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../controllers/auth_controller.dart';
 import '../../controllers/notification_controller.dart';
 import '../../core/network/api_client.dart';
+import '../../core/config/feature_flags.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/repositories/account_repository.dart';
@@ -434,7 +435,7 @@ class StudentProfileView extends StatelessWidget {
                 title: 'Teachers',
                 onTap: () => context.go(AppRoutes.teachers),
               ),
-              MenuTile(
+              if (FeatureFlags.chat) MenuTile(
                 icon: Icons.chat_rounded,
                 title: 'Messages',
                 badge: '2',
@@ -479,7 +480,7 @@ class StudentProfileView extends StatelessWidget {
               ),
             ]),
             _MenuGroup('Account', [
-              MenuTile(
+              if (FeatureFlags.chat) MenuTile(
                 icon: Icons.support_agent_rounded,
                 title: 'Support Tickets',
                 onTap: () => context.go(AppRoutes.support),
@@ -610,7 +611,7 @@ class StudentDashboardView extends StatelessWidget {
                   'My trainings',
                   AppRoutes.myTrainings,
                 ),
-                _counter(
+                if (FeatureFlags.chat) _counter(
                   context,
                   'Support',
                   '${d.openTickets} open ticket${d.openTickets == 1 ? '' : 's'}',

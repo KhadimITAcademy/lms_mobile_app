@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../controllers/auth_controller.dart';
 import '../../controllers/catalog_controller.dart';
+import '../../core/config/feature_flags.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/html_text.dart';
@@ -291,7 +292,7 @@ class _InstructorProfileViewState extends State<InstructorProfileView> {
         },
         builder: (context, p) => _body(context, p),
       ),
-      bottomNavigationBar: BottomActionBar(
+      bottomNavigationBar: !FeatureFlags.chat ? null : BottomActionBar(
         child: ElevatedButton.icon(
           onPressed: () => messageInstructor(
               context, widget.instructor.id, widget.instructor.name,

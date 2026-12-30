@@ -33,6 +33,11 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Android upload key: never commit
+key.properties
+*.jks
+*.keystore
+
 # Symbolication related
 app.*.symbols
 

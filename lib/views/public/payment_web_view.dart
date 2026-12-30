@@ -5,6 +5,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
+import '../../core/network/api_client.dart';
+import '../../core/payments/payment_rules.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/repositories/checkout_repository.dart';
 import '../../models/checkout_models.dart';
@@ -33,6 +35,8 @@ class PaymentFlow {
   /// Opens the payment page for [order] with [gateway]; returns the order
   /// as the server sees it afterwards (paid / pending / unpaid).
   static Future<OrderData> pay(BuildContext context, OrderData order, String gateway) async {
+    // Android: only Google Play Billing, never the website's payment page
+    if (PaymentRules.googlePlayOnly) throw const ApiException(PaymentRules.unavailable);
     final repo = CheckoutRepository.instance;
     final link = await repo.payLink(order.ref, gateway);
     if (!context.mounted) return order;

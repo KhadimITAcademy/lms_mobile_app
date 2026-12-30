@@ -164,9 +164,21 @@ Other options:
 - One APK per processor (smallest, but you must pick the right one per phone):
   `flutter build apk --release --split-per-abi ...` → arm64-v8a ~18 MB, armeabi-v7a ~16 MB, x86_64 ~19 MB (emulator).
 - Universal incl. emulator (~54 MB): `flutter build apk --release`.
-- Play Store: `flutter build appbundle` – the store then sends each phone only its own part.
-- App name on the phone: **IT Academy LMS**; launcher icon = website logo (`uploads/dark_logo`).
-- Current build: **v1.0.5 (code 6)**. Signed with the debug key – fine for sharing, a real
-  keystore is needed before Play Store.
+- Play Store: see "Google Play release" below.
+- App name on the phone: **IT Academy Pro LMS**; launcher icon = website logo (`uploads/dark_logo`).
+- Release builds use the upload key of `android/key.properties`; without it they stay unsigned.
 - `build/symbols/<version>` is needed to read crash stack traces of an obfuscated build
   (`flutter symbolize`). `flutter clean` deletes it – copy it somewhere safe before cleaning.
+
+## Google Play release (Android App Bundle)
+Package **`lms.itacademypro.com`** (must equal Play Console; never change it), targetSdk / compileSdk 36.
+```
+flutter build appbundle --release   # → build/app/outputs/bundle/release/app-release.aab
+```
+- **Signing:** the upload key lives outside the project. `android/key.properties` (never in git) holds
+  `storeFile`, `storePassword`, `keyAlias`, `keyPassword`. Keep a backup of the key file and passwords.
+- **Version:** raise the number after `+` in `pubspec.yaml` for every upload.
+- **Chat** (messages, AI chatbot, WhatsApp, support tickets) is off: one switch in
+  `lib/core/config/feature_flags.dart`.
+- **Payments on Android:** only Google Play Billing (`lib/core/payments/payment_rules.dart`). While it is off on
+  the server, checkout says purchases are not available. The server verifies every purchase before a course opens.

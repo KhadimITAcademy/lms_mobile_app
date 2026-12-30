@@ -31,6 +31,7 @@ import '../../views/student/communication_views.dart';
 import '../../views/student/learning_views.dart';
 import '../../views/student/player_quiz_views.dart';
 import '../../views/student/purchase_views.dart';
+import '../config/feature_flags.dart';
 
 /// All named routes of the app. Screen ids (F.., S.., I..) match the
 /// documentation "ITACADEMYLMS Mobile App – Screen Specification".
@@ -125,9 +126,13 @@ class AppRoutes {
     payoutSettings, resume, myBlogs, blogEditor,
   };
 
+  /// Closed while [FeatureFlags.chat] is off (they open the home screen).
+  static const chatRoutes = {messages, chat, chatbot, support, newTicket, ticketChat};
+
   static Route<dynamic> onGenerateRoute(RouteSettings s) {
     final a = s.arguments;
     var name = s.name ?? splash;
+    if (!FeatureFlags.chat && chatRoutes.contains(name)) name = shell;
     if (_protected.contains(name) && !AuthController.instance.isLoggedIn) {
       name = login;
     }

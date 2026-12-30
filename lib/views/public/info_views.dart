@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../controllers/app_settings_controller.dart';
 import '../../controllers/auth_controller.dart';
 import '../../core/network/api_client.dart';
+import '../../core/config/feature_flags.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/html_text.dart';
@@ -443,7 +444,7 @@ class _ContactViewState extends State<ContactView> {
       (Icons.location_on_rounded, 'Address', pick(p?.address, s.address)),
       (Icons.phone_rounded, 'Phone', pick(p?.phone, s.phone)),
       (Icons.email_rounded, 'Email', pick(p?.email, s.email)),
-      (Icons.chat_rounded, 'WhatsApp', pick(p?.whatsapp, s.whatsapp)),
+      if (FeatureFlags.chat) (Icons.chat_rounded, 'WhatsApp', pick(p?.whatsapp, s.whatsapp)),
       (
         Icons.schedule_rounded,
         'Office hours',

@@ -6,6 +6,20 @@ and in which file. Screen IDs (F.., S.., I..) match the spec
 
 ---
 
+## Google Play closed testing build v1.0.16+17 (30 Dec 2026)
+
+- App name on the phone **IT Academy Pro LMS**; package stays `lms.itacademypro.com` (same as Play Console);
+  compileSdk / targetSdk 36 written in `android/app/build.gradle.kts`.
+- Release signing with an upload key from `android/key.properties`; no key = unsigned, never the debug key.
+  `key.properties`, `*.jks`, `*.keystore` in `.gitignore`.
+- New `core/config/feature_flags.dart`: `FeatureFlags.chat` (off) hides messages, AI chatbot, WhatsApp and support
+  tickets, and their routes open the home screen.
+- New `core/payments/payment_rules.dart`: Android offers only Google Play Billing; card, bank transfer and the
+  website's payment page are gone there. iOS / macOS unchanged.
+- Settings: Privacy Policy and Delete Account open the web pages (the password dialog in the app is gone).
+- Tests: new `test/play_release_test.dart`.
+
+---
 ## Live build v1.0.15+16 (15 Dec 2026)
 
 - Version 1.0.14+15 → **1.0.15+16** (`pubspec.yaml`). Contains Apple In-App Purchase (iOS) + Sign in with Apple

@@ -215,7 +215,7 @@ void main() {
     await t.pumpAndSettle();
     expect(done?.status, 'paid');
     expect(store.bought, ['lms_34000/$token']);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('checkout with App Store fits small phones and a large font', (t) async {
     for (final (size, scale) in [(const Size(320, 568), 1.0), (const Size(360, 740), 1.3), (const Size(740, 360), 1.0)]) {
@@ -233,7 +233,7 @@ void main() {
       expect(find.text('Pay \$340 with App Store'), findsOneWidget);
     }
     t.view.reset();
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('checkout: product missing → dialog, stays on the page', (t) async {
     store.products = {};
@@ -249,5 +249,5 @@ void main() {
     await t.tap(find.text('OK'));
     await t.pumpAndSettle();
     expect(done, isNull);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }

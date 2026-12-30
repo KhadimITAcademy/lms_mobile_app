@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lms_mobile_app/controllers/auth_controller.dart';
+import 'package:lms_mobile_app/core/config/feature_flags.dart';
 import 'package:lms_mobile_app/core/routes/app_routes.dart';
 import 'package:lms_mobile_app/core/theme/app_theme.dart';
 import 'package:lms_mobile_app/data/static_data.dart';
@@ -286,6 +287,9 @@ void main() {
   for (final r in routes.entries) {
     for (final s in sizes.entries) {
       testWidgets('${r.key} @ ${s.key}', (tester) async {
+        // chat is off in the Play release: only its own screens turn it on
+        FeatureFlags.debugChat = AppRoutes.chatRoutes.contains(r.value.$1) ? true : null;
+        addTearDown(() => FeatureFlags.debugChat = null);
         final role = r.value.$3;
         if (role == null) {
           AuthController.instance.logout();

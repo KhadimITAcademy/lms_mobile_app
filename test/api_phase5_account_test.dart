@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lms_mobile_app/controllers/auth_controller.dart';
+import 'package:lms_mobile_app/core/config/feature_flags.dart';
 import 'package:lms_mobile_app/core/network/api_client.dart';
 import 'package:lms_mobile_app/core/routes/app_routes.dart';
 import 'package:lms_mobile_app/core/theme/app_theme.dart';
@@ -30,7 +31,9 @@ void main() {
     ApiClient.instance.httpClient = fakePublicApi(calls: calls, bodies: bodies);
     AuthController.instance.loginAs(UserRole.student);
     UploadPicker.debugPick = null;
+    FeatureFlags.debugChat = true; // the chat screens are off in the Play release
   });
+  tearDown(() => FeatureFlags.debugChat = null);
 
   group('repository + JSON', () {
     test('reviews: my review and a course without one', () async {

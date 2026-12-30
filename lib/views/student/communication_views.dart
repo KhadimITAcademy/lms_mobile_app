@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../controllers/auth_controller.dart';
 import '../../core/network/api_client.dart';
+import '../../core/config/feature_flags.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/open_link.dart';
@@ -16,6 +17,7 @@ import '../widgets/upload_picker.dart';
 
 /// Opens the chat with an instructor (makes it on the server the first time).
 Future<void> messageInstructor(BuildContext context, int userId, String name, {String? photo}) async {
+  if (!FeatureFlags.chat) return;
   if (!context.requireLogin()) return;
   if (!AuthController.instance.isStudent) {
     showSnack(context, 'Only students can message instructors from here.');
@@ -180,14 +182,16 @@ class _TeachersViewState extends State<TeachersView> {
                     child: const Text('View Profile', style: TextStyle(fontSize: 13)),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(minimumSize: const Size(0, 38)),
-                    onPressed: () => messageInstructor(context, t.id, t.name, photo: t.photo),
-                    child: const Text('Message', style: TextStyle(fontSize: 13)),
+                if (FeatureFlags.chat) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(minimumSize: const Size(0, 38)),
+                      onPressed: () => messageInstructor(context, t.id, t.name, photo: t.photo),
+                      child: const Text('Message', style: TextStyle(fontSize: 13)),
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ],
