@@ -31,9 +31,9 @@ void main() {
     ApiClient.instance.httpClient = fakePublicApi(calls: calls, bodies: bodies);
     AuthController.instance.loginAs(UserRole.student);
     UploadPicker.debugPick = null;
-    FeatureFlags.debugChat = true; // the chat screens are off in the Play release
+    FeatureFlags.debugChat = FeatureFlags.debugReviews = true; // off in the Play release
   });
-  tearDown(() => FeatureFlags.debugChat = null);
+  tearDown(() => FeatureFlags.debugChat = FeatureFlags.debugReviews = null);
 
   group('repository + JSON', () {
     test('reviews: my review and a course without one', () async {

@@ -47,9 +47,11 @@ class AccountView extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const Text(
-                  'Log in to track your courses, vouchers and exams.',
-                  style: TextStyle(color: Colors.white70, fontSize: 13),
+                Text(
+                  FeatureFlags.examSales
+                      ? 'Log in to track your courses, vouchers and exams.'
+                      : 'Log in to track your courses, progress and certificates.',
+                  style: const TextStyle(color: Colors.white70, fontSize: 13),
                 ),
                 const SizedBox(height: 16),
                 Row(
@@ -199,7 +201,7 @@ List<Widget> _publicMenu(BuildContext context) => [
       color: AppColors.purple,
       onTap: () => context.go(AppRoutes.becomeInstructorInfo),
     ),
-    MenuTile(
+    if (FeatureFlags.examSales) MenuTile(
       icon: Icons.assignment_ind_rounded,
       title: 'NCTA',
       color: AppColors.navy,
@@ -441,7 +443,7 @@ class StudentProfileView extends StatelessWidget {
                 badge: '2',
                 onTap: () => context.go(AppRoutes.messages),
               ),
-              MenuTile(
+              if (FeatureFlags.reviews) MenuTile(
                 icon: Icons.rate_review_rounded,
                 title: 'My Reviews',
                 color: AppColors.star,

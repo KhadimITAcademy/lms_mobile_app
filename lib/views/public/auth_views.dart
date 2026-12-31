@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../controllers/app_settings_controller.dart';
 import '../../controllers/auth_controller.dart';
 import '../../core/auth/apple_sign_in.dart';
+import '../../core/config/feature_flags.dart';
 import '../../core/network/api_client.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/storage/saved_login.dart';
@@ -13,6 +14,7 @@ import '../../core/theme/app_colors.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/terms_check.dart';
 import '../widgets/upload_picker.dart';
 
 // F20 / F21 – log in, sign up (email code), forgot / reset password.
@@ -155,7 +157,30 @@ class _AppleButton extends StatefulWidget {
 class _AppleButtonState extends State<_AppleButton> {
   bool _busy = false;
 
+  /// Apple's button may make a new account: the terms come first.
+  Future<bool> _agreed() async {
+    var ticked = false;
+    return await showDialog<bool>(
+          context: context,
+          builder: (c) => StatefulBuilder(
+            builder: (c, set) => AlertDialog(
+              title: const Text('Continue with Apple'),
+              content: TermsCheck(value: ticked, onChanged: (v) => set(() => ticked = v)),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+                TextButton(
+                  onPressed: ticked ? () => Navigator.pop(c, true) : null,
+                  child: const Text('Continue'),
+                ),
+              ],
+            ),
+          ),
+        ) ??
+        false;
+  }
+
   Future<void> _go() async {
+    if (!await _agreed() || !mounted) return;
     setState(() => _busy = true);
     try {
       final apple = await AppleSignIn.signIn(
@@ -461,9 +486,9 @@ class SignupView extends StatelessWidget {
           color: AppColors.primary,
           title: 'I want to learn',
           subtitle: 'Register as a Student',
-          points: const [
+          points: [
             'Buy and watch courses',
-            'Exam vouchers and exam booking',
+            FeatureFlags.examSales ? 'Exam vouchers and exam booking' : 'Live trainings with a teacher',
             'Quizzes and certificates',
           ],
           onTap: () =>
@@ -801,7 +826,7 @@ class _SignupFormState extends State<_SignupForm> {
         if (_instructor) 'document': SignupRules.document(_document),
         'terms': _terms
             ? null
-            : 'Please agree to the Terms & Conditions and Privacy Policy.',
+            : TermsCheck.required,
         'code': SignupRules.code(_code.text, shown),
       });
     // a wrong picture code gets a new picture (like the website)
@@ -1023,36 +1048,14 @@ class _SignupFormState extends State<_SignupForm> {
           const SizedBox(height: 4),
           _error('document'),
         ],
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Checkbox(
-              value: _terms,
-              onChanged: (v) => setState(() {
-                _terms = v ?? false;
-                if (_terms) _errors['terms'] = null;
-              }),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    const Text(
-                      'I agree to the ',
-                      style: TextStyle(fontSize: 13),
-                    ),
-                    _link(context, 'Terms & Conditions'),
-                    const Text(' and ', style: TextStyle(fontSize: 13)),
-                    _link(context, 'Privacy Policy'),
-                  ],
-                ),
-              ),
-            ),
-          ],
+        TermsCheck(
+          value: _terms,
+          error: _errors['terms'],
+          onChanged: (v) => setState(() {
+            _terms = v;
+            if (v) _errors['terms'] = null;
+          }),
         ),
-        _error('terms'),
         const SizedBox(height: 6),
         const Text(
           'Enter the code shown below *',
@@ -1093,19 +1096,6 @@ class _SignupFormState extends State<_SignupForm> {
       ],
     );
   }
-
-  Widget _link(BuildContext context, String title) => InkWell(
-    onTap: () => context.go(AppRoutes.legal, title),
-    child: Text(
-      title,
-      style: const TextStyle(
-        fontSize: 13,
-        color: AppColors.primary,
-        fontWeight: FontWeight.w600,
-        decoration: TextDecoration.underline,
-      ),
-    ),
-  );
 }
 
 /// "Student / Instructor" switch at the top of the form (the choice can be

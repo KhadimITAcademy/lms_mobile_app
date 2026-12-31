@@ -99,11 +99,12 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(SocialFooter), findsOneWidget);
     expect(find.byTooltip('YouTube'), findsOneWidget);
-    // below the student reviews, CEO last
-    final reviews = t.getTopLeft(find.text('What Our Students Say')).dy;
+    // below the instructor banner (no student quotes in this release), CEO last
+    expect(find.text('What Our Students Say'), findsNothing);
+    final links = t.getTopLeft(find.text('Blog').first).dy;
     final icon = t.getTopLeft(find.byTooltip('YouTube')).dy;
     final ceo = t.getTopLeft(find.text('Founder Name')).dy;
-    expect(reviews < icon && icon < ceo, isTrue);
+    expect(links < icon && icon < ceo, isTrue);
     expect(t.takeException(), isNull);
   });
 }

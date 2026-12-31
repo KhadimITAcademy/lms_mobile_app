@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lms_mobile_app/controllers/auth_controller.dart';
 import 'package:lms_mobile_app/controllers/catalog_controller.dart';
+import 'package:lms_mobile_app/core/config/feature_flags.dart';
 import 'package:lms_mobile_app/core/network/api_client.dart';
 import 'package:lms_mobile_app/core/routes/app_routes.dart';
 import 'package:lms_mobile_app/core/theme/app_theme.dart';
@@ -19,6 +20,7 @@ import 'helpers/fake_public_api.dart';
 void main() {
   final calls = <String>[];
   setUp(() {
+    FeatureFlags.debugExamSales = FeatureFlags.debugReviews = true; // off in the Play release
     calls.clear();
     ApiClient.instance.httpClient = fakePublicApi(calls: calls);
   });

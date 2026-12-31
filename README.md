@@ -171,14 +171,15 @@ Other options:
   (`flutter symbolize`). `flutter clean` deletes it – copy it somewhere safe before cleaning.
 
 ## Google Play release (Android App Bundle)
-Package **`lms.itacademypro.com`** (must equal Play Console; never change it), targetSdk / compileSdk 36.
+Package **`com.itacademypro.lms`** (must equal Play Console; never change it after the first upload), targetSdk / compileSdk 36.
 ```
 flutter build appbundle --release   # → build/app/outputs/bundle/release/app-release.aab
 ```
 - **Signing:** the upload key lives outside the project. `android/key.properties` (never in git) holds
   `storeFile`, `storePassword`, `keyAlias`, `keyPassword`. Keep a backup of the key file and passwords.
 - **Version:** raise the number after `+` in `pubspec.yaml` for every upload.
-- **Chat** (messages, AI chatbot, WhatsApp, support tickets) is off: one switch in
-  `lib/core/config/feature_flags.dart`.
+- **Off in this release**, one switch each in `lib/core/config/feature_flags.dart`: `chat` (messages, AI chatbot,
+  WhatsApp, support ticket conversations), `examSales` (vouchers, exam and NCTA booking), `reviews` (reviews, ratings,
+  blog comments).
 - **Payments on Android:** only Google Play Billing (`lib/core/payments/payment_rules.dart`). While it is off on
   the server, checkout says purchases are not available. The server verifies every purchase before a course opens.

@@ -1348,7 +1348,7 @@ class InstructorMoreView extends StatelessWidget {
               ]),
               _Group('Website', [
                 MenuTile(icon: Icons.menu_book_rounded, title: 'Browse Courses', onTap: () => context.go(AppRoutes.courseList)),
-                MenuTile(icon: Icons.confirmation_number_rounded, title: 'Exam Vouchers', onTap: () => context.go(AppRoutes.vendors)),
+                if (FeatureFlags.examSales) MenuTile(icon: Icons.confirmation_number_rounded, title: 'Exam Vouchers', onTap: () => context.go(AppRoutes.vendors)),
                 MenuTile(icon: Icons.newspaper_rounded, title: 'Blog', onTap: () => context.go(AppRoutes.blogs)),
                 MenuTile(icon: Icons.help_center_rounded, title: 'Help Center', onTap: () => context.go(AppRoutes.helpCenter)),
               ]),

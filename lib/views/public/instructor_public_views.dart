@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../controllers/auth_controller.dart';
 import '../../controllers/catalog_controller.dart';
+import '../../core/config/app_config.dart';
 import '../../core/config/feature_flags.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
@@ -13,6 +14,7 @@ import '../student/communication_views.dart' show messageInstructor;
 import '../widgets/async_views.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/course_card.dart';
+import '../widgets/report_button.dart';
 
 /// F09 – Become an Instructor (info page). The "top instructors" row comes
 /// from GET /v1/instructors/top.
@@ -186,8 +188,10 @@ class InstructorTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style:
                         const TextStyle(fontSize: 12.5, color: AppColors.text)),
-                const SizedBox(height: 6),
-                RatingStars(ins.rating, size: 13, count: ins.reviews),
+                if (FeatureFlags.reviews) ...[
+                  const SizedBox(height: 6),
+                  RatingStars(ins.rating, size: 13, count: ins.reviews),
+                ],
                 const SizedBox(height: 6),
                 Text(
                   '${ins.courses} courses · ${SiteStats.label(ins.students)} students',
@@ -279,11 +283,26 @@ class InstructorProfileView extends StatefulWidget {
 }
 
 class _InstructorProfileViewState extends State<InstructorProfileView> {
+  /// The name in the website's address (only the id opens the page).
+  static String _slug(String name) {
+    final s = name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
+    return s.isEmpty ? 'instructor' : s;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(title: const Text('Instructor')),
+      appBar: AppBar(
+        title: const Text('Instructor'),
+        actions: [
+          ReportButton(ReportItem(
+            kind: 'instructor',
+            name: widget.instructor.name,
+            link: '${AppConfig.baseUrl}/instructor-details/${_slug(widget.instructor.name)}/${widget.instructor.id}',
+          )),
+        ],
+      ),
       body: ApiLoader<InstructorProfile>(
         load: () async {
           final p = await PublicRepository.instance.instructor(widget.instructor.id);
@@ -328,8 +347,10 @@ class _InstructorProfileViewState extends State<InstructorProfileView> {
         Text(ins.title,
             textAlign: TextAlign.center,
             style: const TextStyle(color: AppColors.text)),
-        const SizedBox(height: 6),
-        Center(child: RatingStars(ins.rating, size: 15, count: ins.reviews)),
+        if (FeatureFlags.reviews) ...[
+          const SizedBox(height: 6),
+          Center(child: RatingStars(ins.rating, size: 15, count: ins.reviews)),
+        ],
         if (links.isNotEmpty) ...[
           const SizedBox(height: 10),
           // the app cannot open links yet: a tap shows the address
@@ -360,13 +381,15 @@ class _InstructorProfileViewState extends State<InstructorProfileView> {
                     value: SiteStats.label(ins.students),
                     label: 'Students',
                     color: AppColors.green)),
-            const SizedBox(width: 10),
-            Expanded(
-                child: StatCard(
-                    icon: Icons.star_rounded,
-                    value: '${ins.reviews}',
-                    label: 'Reviews',
-                    color: AppColors.orange)),
+            if (FeatureFlags.reviews) ...[
+              const SizedBox(width: 10),
+              Expanded(
+                  child: StatCard(
+                      icon: Icons.star_rounded,
+                      value: '${ins.reviews}',
+                      label: 'Reviews',
+                      color: AppColors.orange)),
+            ],
           ],
         ),
         if (bio.isNotEmpty) ...[
@@ -402,7 +425,7 @@ class _InstructorProfileViewState extends State<InstructorProfileView> {
           const Text('No courses yet.', style: TextStyle(color: AppColors.muted))
         else
           _InstructorCourses(id: ins.id, first: p),
-        if (p.reviews.isNotEmpty) ...[
+        if (FeatureFlags.reviews && p.reviews.isNotEmpty) ...[
           const SectionHeader('Latest reviews',
               padding: EdgeInsets.fromLTRB(0, 22, 0, 8)),
           for (final r in p.reviews)

@@ -13,6 +13,7 @@ import '../../models/user_model.dart';
 import '../widgets/async_views.dart';
 import '../widgets/common_widgets.dart';
 import '../public/info_views.dart';
+import '../widgets/report_button.dart';
 import '../widgets/upload_picker.dart';
 
 /// Opens the chat with an instructor (makes it on the server the first time).
@@ -722,15 +723,18 @@ class _SupportViewState extends State<SupportView> {
 /// Pops with the new ticket.
 class NewTicketView extends StatefulWidget {
   final List<TicketCategory>? categories;
-  const NewTicketView({super.key, this.categories});
+
+  /// "Report" on a course, blog or instructor page: subject and message are filled in.
+  final ReportItem? report;
+  const NewTicketView({super.key, this.categories, this.report});
 
   @override
   State<NewTicketView> createState() => _NewTicketViewState();
 }
 
 class _NewTicketViewState extends State<NewTicketView> {
-  final _subject = TextEditingController();
-  final _message = TextEditingController();
+  late final _subject = TextEditingController(text: widget.report?.subject);
+  late final _message = TextEditingController(text: widget.report?.message);
   late Future<List<TicketCategory>> _cats;
   int? _category;
   bool _busy = false;
@@ -765,7 +769,8 @@ class _NewTicketViewState extends State<NewTicketView> {
       final t = await AccountRepository.instance
           .createTicket(categoryId: _category!, subject: _subject.text, message: _message.text);
       if (!mounted) return;
-      showSnack(context, 'Ticket created. We will reply soon.');
+      showSnack(context,
+          widget.report == null ? 'Ticket created. We will reply soon.' : 'Thank you. Our team will check your report.');
       Navigator.pop(context, t);
     } on ApiException catch (e) {
       if (!mounted) return;
@@ -782,7 +787,7 @@ class _NewTicketViewState extends State<NewTicketView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('New Ticket')),
+      appBar: AppBar(title: Text(widget.report == null ? 'New Ticket' : 'Report')),
       body: FutureBuilder<List<TicketCategory>>(
         future: _cats,
         builder: (context, snap) {
@@ -795,6 +800,17 @@ class _NewTicketViewState extends State<NewTicketView> {
             });
           }
           final cats = snap.data ?? const <TicketCategory>[];
+          if (cats.isEmpty) {
+            // no ticket can be sent without a category
+            return EmptyState(
+              icon: Icons.mail_outline_rounded,
+              title: 'Please use the contact form',
+              message: 'Send us a message and our team will check it.',
+              action: 'Contact form',
+              onAction: () => Navigator.of(context)
+                  .pushReplacementNamed(AppRoutes.contact, arguments: widget.report),
+            );
+          }
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -815,7 +831,7 @@ class _NewTicketViewState extends State<NewTicketView> {
                   hint: 'Short summary of the issue', controller: _subject, errorText: _errors['subject']),
               LabeledField('Message',
                   hint: 'Describe your issue in detail',
-                  maxLines: 6,
+                  maxLines: 8,
                   controller: _message,
                   errorText: _errors['message']),
             ],
@@ -827,7 +843,7 @@ class _NewTicketViewState extends State<NewTicketView> {
           onPressed: _busy ? null : _submit,
           child: _busy
               ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4))
-              : const Text('Submit Ticket'),
+              : Text(widget.report == null ? 'Submit Ticket' : 'Send Report'),
         ),
       ),
     );

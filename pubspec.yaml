@@ -2,7 +2,7 @@ name: lms_mobile_app
 description: "ITACADEMYLMS - IT Academy Pro LMS mobile app (Flutter)."
 publish_to: 'none'
 
-version: 1.0.16+17
+version: 1.0.17+18
 
 environment:
   sdk: ^3.14.2

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../controllers/auth_controller.dart';
+import '../../core/config/feature_flags.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/storage/local_store.dart';
 import '../../core/theme/app_colors.dart';
@@ -18,13 +19,27 @@ class _OnboardingViewState extends State<OnboardingView> {
   final _page = PageController();
   int _index = 0;
 
-  static const _slides = [
+  static final _slides = [
     (
       Icons.workspace_premium_rounded,
       'IT Certification Courses',
       'Learn CompTIA, AWS, Microsoft, Cisco, PMI and more from industry experts – anytime, anywhere.',
       AppColors.primary,
     ),
+    if (!FeatureFlags.examSales) ...[
+      (
+        Icons.cast_for_education_rounded,
+        'Live Training',
+        'Join 1-on-1 or batch trainings with a teacher and ask your questions live.',
+        AppColors.purple,
+      ),
+      (
+        Icons.quiz_rounded,
+        'Quizzes & Certificates',
+        'Test yourself with quizzes and earn a certificate when you finish a course.',
+        AppColors.green,
+      ),
+    ] else ...[
     (
       Icons.cast_for_education_rounded,
       'Live Training & Exam Vouchers',
@@ -37,6 +52,7 @@ class _OnboardingViewState extends State<OnboardingView> {
       'Reserve a seat at our proctored exam centers in a few taps and get certified.',
       AppColors.green,
     ),
+    ],
   ];
 
   void _finish(String route) {

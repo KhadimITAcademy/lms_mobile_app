@@ -6,6 +6,40 @@ and in which file. Screen IDs (F.., S.., I..) match the spec
 
 ---
 
+## Google Play build 18, v1.0.17+18 (31 Dec 2026)
+
+- Android package **`com.itacademypro.lms`** (Play Console name): `applicationId`, `namespace`, `MainActivity`. Same upload key,
+  same website and API address. iOS / macOS keep their bundle id.
+- `FeatureFlags.examSales` (off): no Vouchers / Exams tabs (visitors get a Blog tab), home buttons and banner, NCTA, voucher
+  offers, requests and checkouts; their routes open the home screen. Owned vouchers and bookings can still be opened.
+- `FeatureFlags.reviews` (off): no course reviews, ratings, rating filter, student quotes, My Reviews or blog comments.
+- **Report** on course, blog and instructor pages (`widgets/report_button.dart`): support ticket form, or the contact form for
+  visitors, with name and link filled in. The ticket list and ticket chat stay closed with `FeatureFlags.chat`.
+- Terms & Conditions and Privacy Policy must be accepted before every new account: sign up (as before), guest checkout and
+  "Continue with Apple" (`widgets/terms_check.dart`).
+- Tests: new `test/play_build18_test.dart`.
+- Server: needs the website deploy (contact form accepts links to the site itself) and SQL 32 (package name for Google Play).
+
+---
+## Signed Google Play bundle v1.0.16+17 (31 Dec 2026)
+
+- Upload key made (outside the project, alias `upload`); `flutter build appbundle --release --obfuscate
+  --split-debug-info=build/symbols/v1.0.16 --dart-define=API_BASE_URL=https://lms.itacademypro.com`, 60.8 MB.
+- Checked: signed with the upload key (certificate "IT Academy Pro", SHA-256 `54:84:7B:78:…:8E:2E:54`), live server address,
+  no local address. An x64 build of the same code was opened on the emulator against the live server.
+- Store files on the Desktop, `LMS APPLICATION\Play Store`: bundle, icon 512, feature graphic, 6 screenshots, Play Console guide.
+- SQL 31 and the website part are live.
+
+---
+## Privacy Policy and account removal on the website (31 Dec 2026), no app code change
+
+- The Delete Account button's page `/privacy-policy#delete-account` now has its section: steps, what is deleted, what is kept,
+  and an email address for people who cannot log in. `GET /api/v1/pages/policy/privacy` returns the same text.
+- Students send the request on the website (My Profile > Settings); an admin approves it. A removed account loses its app
+  tokens at once and cannot log in to the app.
+- Needs SQL 31 and the website deploy on live. The signed `.aab` still waits for the upload key.
+
+---
 ## Google Play closed testing build v1.0.16+17 (30 Dec 2026)
 
 - App name on the phone **IT Academy Pro LMS**; package stays `lms.itacademypro.com` (same as Play Console);

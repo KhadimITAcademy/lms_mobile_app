@@ -14,6 +14,7 @@ import '../../models/checkout_models.dart';
 import '../../models/course_model.dart';
 import '../widgets/async_views.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/terms_check.dart';
 import '../widgets/upload_picker.dart';
 import 'payment_web_view.dart';
 
@@ -388,6 +389,10 @@ class _CheckoutViewState extends State<CheckoutView> {
   final _giftMessage = TextEditingController();
   String? _gateway;
 
+  // a guest gets an account: the terms come first
+  bool _terms = false;
+  bool _termsError = false;
+
   // voucher checkout: trainings that can be added
   VoucherCheckout? _voucher;
   final Set<int> _voucherTrainings = {};
@@ -439,6 +444,11 @@ class _CheckoutViewState extends State<CheckoutView> {
 
   Future<void> _start() async {
     final r = _request!;
+    if (_guest && _needsForm && !_terms) {
+      setState(() => _termsError = true);
+      showSnack(context, TermsCheck.required);
+      return;
+    }
     setState(() {
       _loading = true;
       _error = null;
@@ -605,6 +615,14 @@ class _CheckoutViewState extends State<CheckoutView> {
                     keyboard: TextInputType.phone,
                     errorText: _err('phone')),
                 LabeledField('Address', controller: _address, hint: 'Street, city, country', errorText: _err('address')),
+                TermsCheck(
+                  value: _terms,
+                  error: _termsError ? TermsCheck.required : null,
+                  onChanged: (v) => setState(() {
+                    _terms = v;
+                    if (v) _termsError = false;
+                  }),
+                ),
                 TextButton(
                   onPressed: () => context.go(AppRoutes.login),
                   child: const Text('Already have an account? Log in'),

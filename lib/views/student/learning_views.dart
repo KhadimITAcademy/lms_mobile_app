@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../controllers/auth_controller.dart';
 import '../../controllers/catalog_controller.dart';
+import '../../core/config/feature_flags.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/network/api_client.dart';
@@ -306,7 +307,7 @@ class MyCourseCard extends StatelessWidget {
                         ),
                         label: const Text('Certificate'),
                       )
-                    else
+                    else if (FeatureFlags.reviews)
                       TextButton.icon(
                         style: TextButton.styleFrom(
                           visualDensity: VisualDensity.compact,

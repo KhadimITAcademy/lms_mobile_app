@@ -5,6 +5,7 @@ import '../../controllers/auth_controller.dart';
 import '../../controllers/cart_controller.dart';
 import '../../controllers/catalog_controller.dart';
 import '../student/player_quiz_views.dart';
+import '../../core/config/feature_flags.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/html_text.dart';
@@ -15,6 +16,7 @@ import '../../models/course_model.dart';
 import '../widgets/async_views.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/course_card.dart';
+import '../widgets/report_button.dart';
 
 /// F07 – Course details (web: /course/{slug}, API: GET /v1/courses/{slug}).
 /// [course] is the card that was tapped: its title shows while the rest loads.
@@ -100,6 +102,10 @@ class _CourseDetailsPage extends StatelessWidget {
               backgroundColor: AppColors.dark,
               foregroundColor: Colors.white,
               actions: [
+                ReportButton(
+                  ReportItem(kind: 'course', name: course.title, link: course.url),
+                  color: Colors.white,
+                ),
                 IconButton(
                   tooltip: 'Copy link',
                   icon: const Icon(Icons.share_rounded),
@@ -185,7 +191,7 @@ class _CourseDetailsPage extends StatelessWidget {
                       ),
                     const SizedBox(height: 10),
                     // no reviews yet: no "0.0" rating (as the website)
-                    if (details.reviewTotal > 0)
+                    if (FeatureFlags.reviews && details.reviewTotal > 0)
                       RatingStars(
                         details.reviewAverage,
                         size: 15,
@@ -228,12 +234,15 @@ class _CourseDetailsPage extends StatelessWidget {
                       const SizedBox(height: 16),
                       _trainingFormats(context),
                     ],
-                    if (details.voucherOffer != null)
+                    if (FeatureFlags.examSales && details.voucherOffer != null)
                       _voucherOffer(context, details.voucherOffer!, enrolled),
                     _block("What you'll learn", CheckList(details.outcomes)),
                     _block(
                       'This course includes',
-                      CheckList(details.includes, icon: Icons.task_alt_rounded),
+                      CheckList(
+                        [for (final i in details.includes) if (!FeatureFlags.hidesText(i)) i],
+                        icon: Icons.task_alt_rounded,
+                      ),
                     ),
                     _block(
                       'Requirements',
@@ -261,13 +270,13 @@ class _CourseDetailsPage extends StatelessWidget {
                     if (details.sections.isNotEmpty) _curriculum(),
                     if (details.instructor != null)
                       _instructorCard(context, details.instructor!),
-                    _reviews(),
-                    if (details.faqs.isNotEmpty)
+                    if (FeatureFlags.reviews) _reviews(),
+                    if (FeatureFlags.faqs(details.faqs).isNotEmpty)
                       _block(
                         'FAQs',
                         Column(
                           children: [
-                            for (final f in details.faqs)
+                            for (final f in FeatureFlags.faqs(details.faqs))
                               ExpansionTile(
                                 tilePadding: EdgeInsets.zero,
                                 title: Text(

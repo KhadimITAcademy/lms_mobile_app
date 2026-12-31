@@ -4,6 +4,7 @@ import '../../controllers/auth_controller.dart';
 import '../../controllers/cart_controller.dart';
 import '../../controllers/catalog_controller.dart';
 import '../../core/network/api_client.dart';
+import '../../core/config/feature_flags.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/repositories/checkout_repository.dart';
@@ -48,7 +49,7 @@ class CourseThumb extends StatelessWidget {
             ),
           ),
           // admin > course > Course Voucher Offer (as the website's card badge)
-          if (badges && course.voucherOfferPercent != null)
+          if (FeatureFlags.examSales && badges && course.voucherOfferPercent != null)
             Positioned(
               left: 8,
               bottom: 8,
@@ -342,16 +343,18 @@ class CourseCard extends StatelessWidget {
             const SizedBox(height: 6),
             // Narrow card (2 per screen): stars shrink a little, and
             // "lessons / hours" may go to two lines instead of overflowing.
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: RatingStars(
-                course.rating,
-                size: 13,
-                count: course.reviewCount,
+            if (FeatureFlags.reviews) ...[
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: RatingStars(
+                  course.rating,
+                  size: 13,
+                  count: course.reviewCount,
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
+              const SizedBox(height: 6),
+            ],
             Wrap(
               spacing: 10,
               runSpacing: 2,
@@ -466,8 +469,10 @@ class CourseListTile extends StatelessWidget {
                   style: const TextStyle(fontSize: 11.5, color: AppColors.text),
                 ),
                 const SizedBox(height: 4),
-                RatingStars(course.rating, size: 12, count: course.reviewCount),
-                const SizedBox(height: 4),
+                if (FeatureFlags.reviews) ...[
+                  RatingStars(course.rating, size: 12, count: course.reviewCount),
+                  const SizedBox(height: 4),
+                ],
                 Row(
                   children: [
                     Expanded(child: PriceText(course, size: 14.5)),

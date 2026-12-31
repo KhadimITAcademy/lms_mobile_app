@@ -18,6 +18,7 @@ import '../widgets/upload_picker.dart';
 import 'cart_checkout_views.dart';
 import '../widgets/async_views.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/report_button.dart';
 
 /// F15 – Certificate verification (GET /v1/certificates/verify?code=).
 class CertificateVerifyView extends StatefulWidget {
@@ -203,11 +204,11 @@ class AboutView extends StatelessWidget {
               'Our Story',
               padding: EdgeInsets.fromLTRB(0, 22, 0, 8),
             ),
-            const Text(
+            Text(
               'IT Academy Pro is an online learning platform for IT certification training in Pakistan. '
               'We help students and professionals get certified in CompTIA, AWS, Microsoft, Cisco, PMI and more, '
-              'with video courses, live trainings, official exam vouchers and proctored exam centers.',
-              style: TextStyle(color: AppColors.text, height: 1.6),
+              '${FeatureFlags.examSales ? 'with video courses, live trainings, official exam vouchers and proctored exam centers.' : 'with video courses, live trainings and quizzes.'}',
+              style: const TextStyle(color: AppColors.text, height: 1.6),
             ),
             const SizedBox(height: 18),
             Row(
@@ -354,7 +355,9 @@ class AboutView extends StatelessWidget {
 /// from GET /v1/pages/contact (the app settings copy shows while it loads /
 /// offline); the form sends POST /v1/contact.
 class ContactView extends StatefulWidget {
-  const ContactView({super.key});
+  /// "Report" of a visitor: subject and message are filled in.
+  final ReportItem? report;
+  const ContactView({super.key, this.report});
 
   @override
   State<ContactView> createState() => _ContactViewState();
@@ -365,8 +368,8 @@ class _ContactViewState extends State<ContactView> {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _phone = TextEditingController();
-  final _subject = TextEditingController();
-  final _message = TextEditingController();
+  late final _subject = TextEditingController(text: widget.report?.subject);
+  late final _message = TextEditingController(text: widget.report?.message);
   String? _pickedSubject;
   Map<String, String> _errors = {};
   bool _busy = false;
@@ -417,6 +420,7 @@ class _ContactViewState extends State<ContactView> {
       _subject.clear();
       setState(() => _pickedSubject = null);
       showSnack(context, msg);
+      if (widget.report != null) Navigator.pop(context);
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(
@@ -451,20 +455,21 @@ class _ContactViewState extends State<ContactView> {
         pick(p?.officeHours, s.officeHours),
       ),
     ].where((i) => i.$3.isNotEmpty).toList();
-    final subjects = p?.subjects ?? const <String>[];
+    final report = widget.report != null;
+    final subjects = report ? const <String>[] : p?.subjects ?? const <String>[];
     return Scaffold(
-      appBar: AppBar(title: const Text('Contact Us')),
+      appBar: AppBar(title: Text(report ? 'Report' : 'Contact Us')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (p != null && p.subtitle.isNotEmpty) ...[
+          if (!report && p != null && p.subtitle.isNotEmpty) ...[
             Text(
               p.subtitle,
               style: const TextStyle(color: AppColors.text, height: 1.5),
             ),
             const SizedBox(height: 14),
           ],
-          for (final i in items)
+          if (!report) for (final i in items)
             AppCard(
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(12),
@@ -500,7 +505,7 @@ class _ContactViewState extends State<ContactView> {
                 ],
               ),
             ),
-          if (p != null && p.locations.isNotEmpty) ...[
+          if (!report && p != null && p.locations.isNotEmpty) ...[
             const SectionHeader(
               'Our offices',
               padding: EdgeInsets.fromLTRB(0, 8, 0, 8),
@@ -546,9 +551,9 @@ class _ContactViewState extends State<ContactView> {
                 ),
               ),
           ],
-          const SectionHeader(
-            'Send us a message',
-            padding: EdgeInsets.fromLTRB(0, 14, 0, 10),
+          SectionHeader(
+            report ? 'Tell us what is wrong' : 'Send us a message',
+            padding: const EdgeInsets.fromLTRB(0, 14, 0, 10),
           ),
           LabeledField(
             'Name',
@@ -595,7 +600,7 @@ class _ContactViewState extends State<ContactView> {
           LabeledField(
             'Message',
             hint: 'Write your message (at least 10 letters)',
-            maxLines: 4,
+            maxLines: report ? 8 : 4,
             controller: _message,
             errorText: _errors['message'],
           ),
@@ -870,7 +875,7 @@ class FaqView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('FAQ')),
       body: ApiLoader<List<FaqModel>>(
-        load: PublicRepository.instance.faq,
+        load: () async => FeatureFlags.faqs(await PublicRepository.instance.faq()),
         isEmpty: (l) => l.isEmpty,
         builder: (context, faqs) => ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -932,7 +937,7 @@ class _HelpCenterViewState extends State<HelpCenterView> {
           .$1;
       groups.addAll(page.items);
     }
-    return (groups, faqs);
+    return (groups, FeatureFlags.faqs(faqs));
   }
 
   @override

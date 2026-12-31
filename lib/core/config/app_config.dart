@@ -31,7 +31,7 @@ class AppConfig {
   static const Duration timeout = Duration(seconds: 20);
 
   /// Shown on the splash screen; keep in step with pubspec.yaml "version".
-  static const String appVersion = '1.0.16';
+  static const String appVersion = '1.0.17';
 
   /// The public web pages Google Play also has (Settings screen).
   static const String privacyPolicyUrl = 'https://lms.itacademypro.com/privacy-policy';

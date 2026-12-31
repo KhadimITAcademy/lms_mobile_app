@@ -289,7 +289,9 @@ void main() {
       testWidgets('${r.key} @ ${s.key}', (tester) async {
         // chat is off in the Play release: only its own screens turn it on
         FeatureFlags.debugChat = AppRoutes.chatRoutes.contains(r.value.$1) ? true : null;
-        addTearDown(() => FeatureFlags.debugChat = null);
+        FeatureFlags.debugExamSales = AppRoutes.examSalesRoutes.contains(r.value.$1) ? true : null;
+        FeatureFlags.debugReviews = r.value.$1 == AppRoutes.reviews ? true : null;
+        addTearDown(() => FeatureFlags.debugChat = FeatureFlags.debugExamSales = FeatureFlags.debugReviews = null);
         final role = r.value.$3;
         if (role == null) {
           AuthController.instance.logout();
