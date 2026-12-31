@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../controllers/auth_controller.dart';
 import '../../controllers/notification_controller.dart';
 import '../../core/config/app_config.dart';
-import '../../core/network/api_client.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/open_link.dart';
 import '../../models/account_models.dart' show timeAgo;
 import '../../models/catalog_models.dart';
 import '../../models/notification_models.dart';
@@ -192,8 +192,13 @@ class AppSettingsView extends StatelessWidget {
               color: AppColors.orange,
               onTap: () => showSnack(context, 'Opening store…'),
             ),
+            MenuTile(
+              icon: Icons.policy_outlined,
+              title: 'Privacy Policy',
+              color: AppColors.navy,
+              onTap: () => openLink(context, AppConfig.privacyPolicyUrl),
+            ),
             for (final l in [
-              'Privacy Policy',
               'Terms & Conditions',
               'Refund Policy',
               'Cookie Policy'
@@ -221,58 +226,18 @@ class AppSettingsView extends StatelessWidget {
                   context.goShell();
                 },
               ),
-              MenuTile(
-                icon: Icons.delete_forever_outlined,
-                title: 'Delete account',
-                color: AppColors.red,
-                onTap: () => _deleteAccount(context),
-              ),
             ],
+            MenuTile(
+              icon: Icons.delete_forever_outlined,
+              title: 'Delete Account',
+              color: AppColors.red,
+              onTap: () => openLink(context, AppConfig.deleteAccountUrl),
+            ),
             const SizedBox(height: 30),
           ],
         ),
       ),
     );
-  }
-
-  /// Asks for the password, then POST /api/v1/auth/delete-account (the
-  /// account is switched off on the server, like the website's old app API).
-  Future<void> _deleteAccount(BuildContext context) async {
-    final ok = await confirmDialog(context, 'Delete account?',
-        'Your account will be disabled and you will lose access to your courses.');
-    if (!ok || !context.mounted) return;
-    final pass = TextEditingController();
-    final password = await showDialog<String>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Confirm with your password'),
-        content: TextField(
-          controller: pass,
-          obscureText: true,
-          autofocus: true,
-          decoration: const InputDecoration(hintText: 'Password'),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.red),
-            onPressed: () => Navigator.pop(c, pass.text),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-    pass.dispose();
-    if (password == null || password.isEmpty || !context.mounted) return;
-    try {
-      final msg = await AuthController.instance.deleteAccount(password);
-      if (!context.mounted) return;
-      showSnack(context, msg);
-      context.goShell();
-    } on ApiException catch (e) {
-      if (context.mounted) showSnack(context, e.field('password') ?? e.message);
-    }
   }
 
   Widget _group(String t) => Padding(

@@ -2,7 +2,7 @@
     <!-- Needed in release builds to call the LMS API. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="LMS ITACADEMY PRO"
+        android:label="IT Academy Pro LMS"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

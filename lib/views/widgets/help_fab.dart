@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../controllers/app_settings_controller.dart';
+import '../../core/config/feature_flags.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import 'common_widgets.dart';
@@ -39,7 +40,7 @@ class HelpFab extends StatelessWidget {
             const Text('We usually reply within a few minutes',
                 style: TextStyle(color: AppColors.text, fontSize: 13)),
             const SizedBox(height: 8),
-            if (s.whatsapp.isNotEmpty)
+            if (FeatureFlags.chat && s.whatsapp.isNotEmpty)
               MenuTile(
                 icon: Icons.chat_rounded,
                 color: AppColors.whatsapp,
@@ -73,7 +74,7 @@ class HelpFab extends StatelessWidget {
                   showSnack(context, 'Opening email… (email_click)');
                 },
               ),
-            if (s.aiChatbot)
+            if (FeatureFlags.chat && s.aiChatbot)
               MenuTile(
                 icon: Icons.smart_toy_rounded,
                 color: AppColors.purple,

@@ -22,7 +22,7 @@ class ItAcademyLmsApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'IT ACADEMY LMS',
+      title: 'IT Academy Pro LMS',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       // Lists can also be dragged with a mouse / trackpad (web, desktop,

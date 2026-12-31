@@ -6,6 +6,7 @@ import '../../controllers/cart_controller.dart';
 import '../../core/network/api_client.dart';
 import '../../core/payments/app_store_billing.dart';
 import '../../core/payments/google_play_billing.dart';
+import '../../core/payments/payment_rules.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/repositories/checkout_repository.dart';
@@ -400,9 +401,9 @@ class _CheckoutViewState extends State<CheckoutView> {
     _request = a is CheckoutRequest ? a : (a is OrderData ? null : CheckoutRequest.cart());
     if (a is OrderData) {
       _order = a;
-      _gateway = a.gateway ?? a.methods.firstOrNull?.identifier;
+      _gateway = a.gateway ?? PaymentRules.methods(a.methods).firstOrNull?.identifier;
     } else {
-      final methods = AppSettingsController.instance.settings.paymentMethods;
+      final methods = PaymentRules.named(AppSettingsController.instance.settings.paymentMethods);
       _gateway = methods.firstOrNull?.$1;
       if (!_needsForm) _start();
       if (_request?.type == 'voucher') _loadVoucher();
@@ -465,7 +466,7 @@ class _CheckoutViewState extends State<CheckoutView> {
       }
       setState(() {
         _order = order;
-        _gateway = order.gateway ?? _gateway ?? order.methods.firstOrNull?.identifier;
+        _gateway = order.gateway ?? _gateway ?? PaymentRules.methods(order.methods).firstOrNull?.identifier;
       });
     } on ApiException catch (e) {
       if (mounted) {
@@ -546,7 +547,7 @@ class _CheckoutViewState extends State<CheckoutView> {
   Widget _form() {
     final r = _request!;
     final cart = CartController.instance;
-    final methods = AppSettingsController.instance.settings.paymentMethods;
+    final methods = PaymentRules.named(AppSettingsController.instance.settings.paymentMethods);
     return Column(
       children: [
         Expanded(
@@ -610,7 +611,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                 ),
                 const _Heading('Payment method'),
                 if (methods.isEmpty)
-                  const Text('No payment method is available right now.',
+                  const Text(PaymentRules.unavailable,
                       style: TextStyle(color: AppColors.red))
                 else
                   RadioGroup<String>(
@@ -636,7 +637,7 @@ class _CheckoutViewState extends State<CheckoutView> {
         ),
         BottomActionBar(
           child: ElevatedButton(
-            onPressed: _loading ? null : _start,
+            onPressed: _loading || (_guest && methods.isEmpty) ? null : _start,
             child: Text(_guest ? 'Create account & continue' : 'Continue to payment'),
           ),
         ),
@@ -717,11 +718,13 @@ class _OrderPayPanelState extends State<OrderPayPanel> {
 
   String? _pickInitial() {
     final g = widget.initialGateway;
-    if (g != null && _order.method(g) != null) return g;
-    return _order.methods.firstOrNull?.identifier;
+    if (g != null && _methods.any((m) => m.identifier == g)) return g;
+    return _methods.firstOrNull?.identifier;
   }
 
-  PayMethod? get _method => _order.method(_gateway);
+  List<PayMethod> get _methods => PaymentRules.methods(_order.methods);
+
+  PayMethod? get _method => _methods.where((m) => m.identifier == _gateway).firstOrNull;
 
   Future<void> _pickReceipt() async {
     final m = _method;
@@ -929,8 +932,8 @@ class _OrderPayPanelState extends State<OrderPayPanel> {
               ),
               const SizedBox(height: 16),
               const _Heading('Payment method'),
-              if (o.methods.isEmpty)
-                const Text('No payment method is available right now. Please contact us.',
+              if (_methods.isEmpty)
+                const Text(PaymentRules.unavailable,
                     style: TextStyle(color: AppColors.red))
               else
                 RadioGroup<String>(
@@ -941,7 +944,7 @@ class _OrderPayPanelState extends State<OrderPayPanel> {
                   }),
                   child: Column(
                     children: [
-                      for (final pm in o.methods)
+                      for (final pm in _methods)
                         AppCard(
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: EdgeInsets.zero,
@@ -985,7 +988,7 @@ class _OrderPayPanelState extends State<OrderPayPanel> {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                        m != null && m.isGooglePlay
+                        PaymentRules.googlePlayOnly || (m != null && m.isGooglePlay)
                             ? 'Secure payment with Google Play.'
                             : m != null && m.isAppStore
                                 ? 'Secure payment with your Apple ID (App Store).'
@@ -1005,7 +1008,7 @@ class _OrderPayPanelState extends State<OrderPayPanel> {
         ),
         BottomActionBar(
           child: ElevatedButton(
-            onPressed: _busy || o.methods.isEmpty ? null : _pay,
+            onPressed: _busy || _methods.isEmpty ? null : _pay,
             child: _busy
                 ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4))
                 : Text(m != null && m.isOffline

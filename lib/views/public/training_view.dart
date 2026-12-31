@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../controllers/app_settings_controller.dart';
 import '../../controllers/auth_controller.dart';
 import '../../controllers/cart_controller.dart';
+import '../../core/config/feature_flags.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/repositories/catalog_repository.dart';
@@ -281,8 +282,8 @@ class _TrainingFormState extends State<_TrainingForm> {
                   child: Text(
                     f.description.isNotEmpty
                         ? f.description.join('\n')
-                        : 'Self-paced: study the recorded course with teacher support by '
-                            'message. You can start right after payment.',
+                        : 'Self-paced: study the recorded course${FeatureFlags.chat ? ' with teacher support by message' : ''}. '
+                            'You can start right after payment.',
                     style: const TextStyle(height: 1.5),
                   ),
                 ),

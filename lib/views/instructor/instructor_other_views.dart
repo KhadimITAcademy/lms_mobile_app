@@ -6,6 +6,7 @@ import '../../controllers/auth_controller.dart';
 import '../../controllers/instructor_controller.dart';
 import '../../controllers/notification_controller.dart';
 import '../../core/network/api_client.dart';
+import '../../core/config/feature_flags.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/open_link.dart';
@@ -530,7 +531,7 @@ class _EnrolledStudentsViewState extends State<EnrolledStudentsView> {
                       ],
                     ),
                   ),
-                  IconButton(
+                  if (FeatureFlags.chat) IconButton(
                     tooltip: 'Message',
                     icon: const Icon(Icons.chat_bubble_outline_rounded, color: AppColors.primary),
                     onPressed: () => context.go(AppRoutes.chat, _chat(s)),
@@ -574,7 +575,7 @@ class _EnrolledStudentsViewState extends State<EnrolledStudentsView> {
             const SizedBox(height: 12),
             for (final c in s.courses) InfoRow(c.title, c.enrolledAt == null ? '' : dayText(c.enrolledAt!)),
             const SizedBox(height: 16),
-            SizedBox(
+            if (FeatureFlags.chat) SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: () {
@@ -1324,7 +1325,7 @@ class InstructorMoreView extends StatelessWidget {
               ]),
               _Group('Community', [
                 MenuTile(icon: Icons.people_alt_rounded, title: 'Enrolled Students', onTap: () => context.go(AppRoutes.enrolledStudents)),
-                MenuTile(icon: Icons.chat_rounded, title: 'Messages', onTap: () => context.go(AppRoutes.messages)),
+                if (FeatureFlags.chat) MenuTile(icon: Icons.chat_rounded, title: 'Messages', onTap: () => context.go(AppRoutes.messages)),
                 MenuTile(
                   icon: Icons.notifications_rounded,
                   title: 'Notifications',
@@ -1334,7 +1335,7 @@ class InstructorMoreView extends StatelessWidget {
                       : null,
                   onTap: () => context.go(AppRoutes.notifications),
                 ),
-                MenuTile(icon: Icons.support_agent_rounded, title: 'Support Tickets', onTap: () => context.go(AppRoutes.support)),
+                if (FeatureFlags.chat) MenuTile(icon: Icons.support_agent_rounded, title: 'Support Tickets', onTap: () => context.go(AppRoutes.support)),
               ]),
               _Group('Earnings', [
                 MenuTile(icon: Icons.wallet_rounded, title: 'Payout Settings', subtitle: 'Crypto wallets for withdrawals', color: AppColors.green, onTap: () => context.go(AppRoutes.payoutSettings)),
