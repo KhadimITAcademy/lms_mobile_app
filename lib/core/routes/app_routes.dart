@@ -31,6 +31,7 @@ import '../../views/student/communication_views.dart';
 import '../../views/student/learning_views.dart';
 import '../../views/student/player_quiz_views.dart';
 import '../../views/student/purchase_views.dart';
+import '../../views/widgets/report_button.dart';
 import '../config/feature_flags.dart';
 
 /// All named routes of the app. Screen ids (F.., S.., I..) match the
@@ -127,12 +128,24 @@ class AppRoutes {
   };
 
   /// Closed while [FeatureFlags.chat] is off (they open the home screen).
-  static const chatRoutes = {messages, chat, chatbot, support, newTicket, ticketChat};
+  static const chatRoutes = {messages, chat, chatbot, support, ticketChat};
+
+  /// Closed while [FeatureFlags.examSales] is off (they open the home screen).
+  static const examSalesRoutes = {vendors, vendorVouchers, examBooking, ncta};
+
+  static bool _closed(String name, Object? a) =>
+      (!FeatureFlags.chat && chatRoutes.contains(name)) ||
+      (!FeatureFlags.reviews && name == reviews) ||
+      (!FeatureFlags.examSales &&
+          (examSalesRoutes.contains(name) ||
+              // paying a voucher or a booking
+              (name == checkout &&
+                  ((a is CheckoutRequest && a.isExamSale) || (a is OrderData && (a.isVoucher || a.isBooking))))));
 
   static Route<dynamic> onGenerateRoute(RouteSettings s) {
     final a = s.arguments;
     var name = s.name ?? splash;
-    if (!FeatureFlags.chat && chatRoutes.contains(name)) name = shell;
+    if (_closed(name, a)) name = shell;
     if (_protected.contains(name) && !AuthController.instance.isLoggedIn) {
       name = login;
     }
@@ -156,7 +169,7 @@ class AppRoutes {
       examBooking => const ExamBookingView(),
       certificateVerify => const CertificateVerifyView(),
       about => const AboutView(),
-      contact => const ContactView(),
+      contact => ContactView(report: a is ReportItem ? a : null),
       careers => const CareersView(),
       faq => const FaqView(),
       helpCenter => const HelpCenterView(),
@@ -190,7 +203,8 @@ class AppRoutes {
       examBookings => const ExamBookingsView(),
       bookingDetails => BookingDetailsView(booking: a as BookingRef),
       support => const SupportView(),
-      newTicket => NewTicketView(categories: a is List<TicketCategory> ? a : null),
+      newTicket => NewTicketView(
+          categories: a is List<TicketCategory> ? a : null, report: a is ReportItem ? a : null),
       ticketChat => TicketChatView(ticketId: a as int),
       profileSettings => const ProfileSettingsView(),
       becomeInstructorApply => const BecomeInstructorApplyView(),

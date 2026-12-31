@@ -493,6 +493,9 @@ class CheckoutRequest {
   factory CheckoutRequest.voucherOffer(int requestId) =>
       CheckoutRequest('voucher_offer', {'request_id': requestId}, title: 'Voucher offer');
 
+  /// An exam voucher or an exam / NCTA booking.
+  bool get isExamSale => const {'voucher', 'voucher_offer', 'exam_booking', 'ncta_booking'}.contains(type);
+
   /// The body of POST /v1/checkout/start.
   Map<String, dynamic> body({Map<String, dynamic> extra = const {}}) => {
         'type': type,

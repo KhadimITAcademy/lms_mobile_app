@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/config/feature_flags.dart';
 import '../../core/network/api_client.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
@@ -31,7 +32,7 @@ class PurchaseHistoryView extends StatelessWidget {
         empty: EmptyState(
           icon: Icons.receipt_long_outlined,
           title: 'No purchase history found',
-          message: 'Your course, voucher and training orders will show here.',
+          message: 'Your orders will show here.',
           action: 'Browse courses',
           onAction: () => context.go(AppRoutes.courseList),
         ),
@@ -335,6 +336,7 @@ class InvoiceSheet extends StatelessWidget {
 }
 
 /// S12 – My vouchers + course voucher offers (request → admin approves → pay).
+/// [FeatureFlags.examSales] off: only the vouchers the student owns.
 class MyVouchersView extends StatefulWidget {
   const MyVouchersView({super.key});
 
@@ -369,23 +371,26 @@ class _MyVouchersViewState extends State<MyVouchersView> {
 
   @override
   Widget build(BuildContext context) {
+    final sales = FeatureFlags.examSales;
     return Scaffold(
       appBar: AppBar(title: const Text('My Vouchers')),
       body: ApiLoader<VouchersData>(
         key: ValueKey(_round),
         load: PurchaseRepository.instance.vouchers,
-        isEmpty: (d) => d.isEmpty,
+        isEmpty: (d) => sales ? d.isEmpty : d.vouchers.isEmpty,
         empty: EmptyState(
           icon: Icons.confirmation_number_outlined,
           title: 'No vouchers found',
-          message: 'Exam vouchers you buy, and the voucher offers of your courses, show here.',
-          action: 'Browse vouchers',
+          message: sales
+              ? 'Exam vouchers you buy, and the voucher offers of your courses, show here.'
+              : 'Vouchers you own show here.',
+          action: sales ? 'Browse vouchers' : null,
           onAction: () => context.go(AppRoutes.vendors),
         ),
         builder: (context, d) => ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            if (d.offers.isNotEmpty) ...[
+            if (sales && d.offers.isNotEmpty) ...[
               const SectionHeader('Course Voucher Offers', padding: EdgeInsets.only(bottom: 4)),
               const Padding(
                 padding: EdgeInsets.only(bottom: 10),
@@ -668,8 +673,10 @@ class _ExamBookingsViewState extends State<ExamBookingsView> {
       body = EmptyState(
         icon: Icons.event_busy_outlined,
         title: d?.emptyText ?? 'You have no exam bookings yet.',
-        message: 'Book a proctored exam or an NCTA exam from the app.',
-        action: d?.bookText ?? 'Book an Exam',
+        message: FeatureFlags.examSales
+            ? 'Book a proctored exam or an NCTA exam from the app.'
+            : 'Your bookings show here.',
+        action: FeatureFlags.examSales ? (d?.bookText ?? 'Book an Exam') : null,
         onAction: () => context.go(AppRoutes.examBooking),
       );
     } else {
@@ -703,7 +710,7 @@ class _ExamBookingsViewState extends State<ExamBookingsView> {
     }
     return Scaffold(
       appBar: AppBar(title: Text(d?.title ?? 'My Exam Bookings')),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: !FeatureFlags.examSales ? null : FloatingActionButton.extended(
         onPressed: () => context.go(AppRoutes.examBooking),
         icon: const Icon(Icons.add_rounded),
         label: const Text('Book exam'),
@@ -748,7 +755,7 @@ class _BookingCard extends StatelessWidget {
           if (b.center != null) _line(Icons.location_on_outlined, b.center!),
           if (b.when != null) _line(Icons.event_rounded, b.when!),
           _line(Icons.payments_outlined, b.amountText),
-          if (b.canPay)
+          if (FeatureFlags.examSales && b.canPay)
             const Padding(
               padding: EdgeInsets.only(top: 6),
               child: Text('Not paid yet – tap to complete the payment',
@@ -833,7 +840,8 @@ class _BookingDetailsViewState extends State<BookingDetailsView> {
                 ],
               ),
             ),
-            if (d.box != null) ...[
+            // "complete the payment" is not offered while exam sales are off
+            if (d.box != null && (FeatureFlags.examSales || !d.row.canPay)) ...[
               const SizedBox(height: 14),
               _StatusBox(d.box!),
             ],
@@ -846,7 +854,7 @@ class _BookingDetailsViewState extends State<BookingDetailsView> {
           ],
         ),
       ),
-      bottomNavigationBar: d != null && d.row.canPay
+      bottomNavigationBar: FeatureFlags.examSales && d != null && d.row.canPay
           ? BottomActionBar(
               child: ElevatedButton(
                 onPressed: _pay,

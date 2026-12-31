@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lms_mobile_app/core/config/feature_flags.dart';
 import 'package:lms_mobile_app/core/network/api_client.dart';
 import 'package:lms_mobile_app/core/routes/app_routes.dart';
 import 'package:lms_mobile_app/core/theme/app_theme.dart';
@@ -19,7 +20,10 @@ void main() {
   setUp(() {
     calls.clear();
     ApiClient.instance.httpClient = fakePublicApi(calls: calls);
+    // off in the Play release
+    FeatureFlags.debugExamSales = FeatureFlags.debugReviews = true;
   });
+  tearDown(() => FeatureFlags.debugExamSales = FeatureFlags.debugReviews = null);
 
   final repo = PublicRepository.instance;
 

@@ -6,6 +6,21 @@ and in which file. Screen IDs (F.., S.., I..) match the spec
 
 ---
 
+## Google Play build 18, v1.0.17+18 (31 Dec 2026)
+
+- Android package **`com.itacademypro.lms`** (Play Console name): `applicationId`, `namespace`, `MainActivity`. Same upload key,
+  same website and API address. iOS / macOS keep their bundle id.
+- `FeatureFlags.examSales` (off): no Vouchers / Exams tabs (visitors get a Blog tab), home buttons and banner, NCTA, voucher
+  offers, requests and checkouts; their routes open the home screen. Owned vouchers and bookings can still be opened.
+- `FeatureFlags.reviews` (off): no course reviews, ratings, rating filter, student quotes, My Reviews or blog comments.
+- **Report** on course, blog and instructor pages (`widgets/report_button.dart`): support ticket form, or the contact form for
+  visitors, with name and link filled in. The ticket list and ticket chat stay closed with `FeatureFlags.chat`.
+- Terms & Conditions and Privacy Policy must be accepted before every new account: sign up (as before), guest checkout and
+  "Continue with Apple" (`widgets/terms_check.dart`).
+- Tests: new `test/play_build18_test.dart`.
+- Server: needs the website deploy (contact form accepts links to the site itself) and SQL 32 (package name for Google Play).
+
+---
 ## Signed Google Play bundle v1.0.16+17 (31 Dec 2026)
 
 - Upload key made (outside the project, alias `upload`); `flutter build appbundle --release --obfuscate

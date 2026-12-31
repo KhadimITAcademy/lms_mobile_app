@@ -6,6 +6,7 @@ import '../../controllers/auth_controller.dart';
 import '../../controllers/cart_controller.dart';
 import '../../controllers/catalog_controller.dart';
 import '../../controllers/notification_controller.dart';
+import '../../core/config/feature_flags.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/open_link.dart';
@@ -95,7 +96,10 @@ class _HomeViewState extends State<HomeView> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 90),
           children: [
-            if (_showNews && home.news != null) _newsStrip(home.news!),
+            if (_showNews &&
+                home.news != null &&
+                !FeatureFlags.hidesText('${home.news!.title} ${home.news!.description}'))
+              _newsStrip(home.news!),
             _hero(context, home),
             _counters(home.stats),
             SectionHeader(
@@ -171,7 +175,7 @@ class _HomeViewState extends State<HomeView> {
             ),
             // Two cards per screen with ‹ › arrows (carousel).
             if (home.featured.isNotEmpty) CourseCarousel(home.featured),
-            _vouchersBanner(context),
+            if (FeatureFlags.examSales) _vouchersBanner(context),
             if (home.popular.isNotEmpty) ...[
               SectionHeader(
                 'Popular Courses',
@@ -187,10 +191,10 @@ class _HomeViewState extends State<HomeView> {
             ],
             _quickLinks(context),
             _instructorBanner(context),
-            const SectionHeader('What Our Students Say'),
+            if (FeatureFlags.reviews) const SectionHeader('What Our Students Say'),
             // Always-visible scroll bar under the cards shows that the
             // row scrolls; it can also be dragged.
-            SizedBox(
+            if (FeatureFlags.reviews) SizedBox(
               height: 168 + 18,
               child: RawScrollbar(
                 controller: _reviewsScroll,
@@ -331,8 +335,8 @@ class _HomeViewState extends State<HomeView> {
               ),
               const SizedBox(height: 8),
               Text.rich(
-                const TextSpan(
-                  style: TextStyle(
+                TextSpan(
+                  style: const TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 27,
                     height: 1.2,
@@ -340,12 +344,12 @@ class _HomeViewState extends State<HomeView> {
                     color: AppColors.dark,
                   ),
                   children: [
-                    TextSpan(text: 'IT Certification Training & '),
+                    const TextSpan(text: 'IT Certification Training & '),
                     TextSpan(
-                      text: 'Exam Vouchers',
-                      style: TextStyle(color: AppColors.primary),
+                      text: FeatureFlags.examSales ? 'Exam Vouchers' : 'Online Courses',
+                      style: const TextStyle(color: AppColors.primary),
                     ),
-                    TextSpan(text: ' in Pakistan'),
+                    const TextSpan(text: ' in Pakistan'),
                   ],
                 ),
               ),
@@ -428,7 +432,7 @@ class _HomeViewState extends State<HomeView> {
                     ),
                   ),
                   // shown only when the admin has the page on (as the website)
-                  if (home.examBooking) ...[
+                  if (FeatureFlags.examSales && home.examBooking) ...[
                     const SizedBox(width: 8),
                     Expanded(
                       flex: 12,
@@ -439,7 +443,7 @@ class _HomeViewState extends State<HomeView> {
                       ),
                     ),
                   ],
-                  if (home.ncta) ...[
+                  if (FeatureFlags.examSales && home.ncta) ...[
                     const SizedBox(width: 8),
                     Expanded(
                       flex: 9,

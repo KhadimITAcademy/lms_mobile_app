@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../controllers/catalog_controller.dart';
+import '../../core/config/feature_flags.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/repositories/catalog_repository.dart';
@@ -569,8 +570,8 @@ class _CourseListViewState extends State<CourseListView> {
                         ],
                       ),
                     ],
-                    _label('Rating'),
-                    Wrap(
+                    if (FeatureFlags.reviews) _label('Rating'),
+                    if (FeatureFlags.reviews) Wrap(
                       spacing: 8,
                       children: [
                         for (final r in [0.0, 4.0, 4.5])

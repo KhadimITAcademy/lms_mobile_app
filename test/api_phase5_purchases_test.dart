@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lms_mobile_app/controllers/auth_controller.dart';
+import 'package:lms_mobile_app/core/config/feature_flags.dart';
 import 'package:lms_mobile_app/core/network/api_client.dart';
 import 'package:lms_mobile_app/core/routes/app_routes.dart';
 import 'package:lms_mobile_app/core/theme/app_theme.dart';
@@ -28,7 +29,9 @@ void main() {
     ApiClient.instance.httpClient = fakePublicApi(calls: calls, bodies: bodies);
     AuthController.instance.loginAs(UserRole.student);
     InvoicePdf.debugOutput = null;
+    FeatureFlags.debugExamSales = true; // off in the Play release
   });
+  tearDown(() => FeatureFlags.debugExamSales = null);
 
   group('repository + JSON', () {
     test('purchases: offline pending / rejected + paid rows with invoices', () async {

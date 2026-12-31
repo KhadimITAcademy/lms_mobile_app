@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../controllers/auth_controller.dart';
+import '../../core/config/app_config.dart';
 import '../../core/network/api_client.dart';
+import '../../core/config/feature_flags.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/html_text.dart';
@@ -10,6 +12,7 @@ import '../../data/repositories/public_repository.dart';
 import '../../models/content_models.dart';
 import '../widgets/async_views.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/report_button.dart';
 
 /// F13 – Blog list (GET /v1/blogs, 9 a page; categories from
 /// /v1/blogs/categories; search). When the admin hides the blog the server
@@ -210,6 +213,11 @@ class _BlogDetailsViewState extends State<BlogDetailsView> {
           backgroundColor: Colors.white,
           appBar: AppBar(
             actions: [
+              ReportButton(ReportItem(
+                kind: 'blog post',
+                name: blog.title,
+                link: blog.url.isNotEmpty ? blog.url : '${AppConfig.baseUrl}/blogs',
+              )),
               IconButton(
                 icon: const Icon(Icons.share_rounded),
                 onPressed: () => showSnack(context, blog.url.isNotEmpty ? blog.url : 'Share link copied'),
@@ -445,6 +453,16 @@ class _BlogDetailsBodyState extends State<BlogDetailsBody> {
             ),
           ],
         ),
+        if (FeatureFlags.reviews) ..._commentBlock(),
+        if (d.related.isNotEmpty) ...[
+          const SectionHeader('Related posts', padding: EdgeInsets.fromLTRB(0, 18, 0, 10)),
+          for (final r in d.related) BlogCard(blog: r),
+        ],
+      ],
+    );
+  }
+
+  List<Widget> _commentBlock() => [
         const Divider(height: 36),
         Text('Comments ($_count)', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
@@ -493,13 +511,7 @@ class _BlogDetailsBodyState extends State<BlogDetailsBody> {
         if (_comments.isEmpty)
           const Text('No comments yet. Be the first to comment.', style: TextStyle(color: AppColors.muted)),
         for (final c in _comments) _comment(c, 0),
-        if (d.related.isNotEmpty) ...[
-          const SectionHeader('Related posts', padding: EdgeInsets.fromLTRB(0, 18, 0, 10)),
-          for (final r in d.related) BlogCard(blog: r),
-        ],
-      ],
-    );
-  }
+      ];
 
   Widget _comment(CommentModel c, int depth) => Padding(
         padding: EdgeInsets.only(left: depth * 40.0, bottom: 12),

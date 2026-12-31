@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../controllers/auth_controller.dart';
 import '../../controllers/instructor_controller.dart';
 import '../../controllers/notification_controller.dart';
+import '../../core/config/feature_flags.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/repositories/instructor_repository.dart';
@@ -112,8 +113,10 @@ class _InstructorDashboardViewState extends State<InstructorDashboardView> {
             _revenue(d),
             const SizedBox(height: 14),
             _views(d),
-            const SizedBox(height: 14),
-            _rating(d),
+            if (FeatureFlags.reviews) ...[
+              const SizedBox(height: 14),
+              _rating(d),
+            ],
             SectionHeader('Recent activity',
                 action: 'All',
                 onAction: () => context.go(AppRoutes.notifications),

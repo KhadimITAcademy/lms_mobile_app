@@ -13,7 +13,7 @@ val keyProperties = Properties().apply {
 }
 
 android {
-    namespace = "lms.itacademypro.com"
+    namespace = "com.itacademypro.lms"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
@@ -24,7 +24,7 @@ android {
 
     defaultConfig {
         // The package name in Play Console. Never change it after the first upload.
-        applicationId = "lms.itacademypro.com"
+        applicationId = "com.itacademypro.lms"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
