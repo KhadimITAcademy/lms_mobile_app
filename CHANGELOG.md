@@ -6,6 +6,16 @@ and in which file. Screen IDs (F.., S.., I..) match the spec
 
 ---
 
+## Signed Google Play bundle v1.0.16+17 (31 Dec 2026)
+
+- Upload key made (outside the project, alias `upload`); `flutter build appbundle --release --obfuscate
+  --split-debug-info=build/symbols/v1.0.16 --dart-define=API_BASE_URL=https://lms.itacademypro.com`, 60.8 MB.
+- Checked: signed with the upload key (certificate "IT Academy Pro", SHA-256 `54:84:7B:78:…:8E:2E:54`), live server address,
+  no local address. An x64 build of the same code was opened on the emulator against the live server.
+- Store files on the Desktop, `LMS APPLICATION\Play Store`: bundle, icon 512, feature graphic, 6 screenshots, Play Console guide.
+- SQL 31 and the website part are live.
+
+---
 ## Privacy Policy and account removal on the website (31 Dec 2026), no app code change
 
 - The Delete Account button's page `/privacy-policy#delete-account` now has its section: steps, what is deleted, what is kept,
